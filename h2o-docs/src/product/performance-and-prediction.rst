@@ -1220,7 +1220,7 @@ The ``make_metrics`` function computes a model metrics object from given predict
    .. code-tab:: python
 
       import h2o
-      from h2o.estimators import H2OUpliftRandomForestEstimator
+      from h2o.estimators import H2OGradientBoostingEstimator
       h2o.init()
 
       # import the prostate dataset:
