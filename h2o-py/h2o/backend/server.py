@@ -407,7 +407,7 @@ class H2OLocalServer(object):
 
     @staticmethod
     def _has_compatible_version(java_version):
-        pattern = re.compile("1\\.[1-7]\\.")
+        pattern = re.compile(r'^(?:java|openjdk) version "1\.[1-7]\.', re.MULTILINE)
         if pattern.search(java_version):
             raise H2OStartupError("Your java is not supported: " + java_version.strip().replace("\n", "; "))
 
