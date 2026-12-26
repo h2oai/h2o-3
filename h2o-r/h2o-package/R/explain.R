@@ -2197,7 +2197,7 @@ h2o.shap_explain_row_plot <-
   varimps <- lapply(lapply(models, models_info$get_model), .varimp)
   names(varimps) <- .model_ids(models)
 
-  res <- do.call(rbind, varimps)
+  res <- do.call(rbind, lapply(varimps, function(v) v[names(varimps[[1]])]))
   results <- as.data.frame(res)
 
   if (!is.null(num_of_features)) {

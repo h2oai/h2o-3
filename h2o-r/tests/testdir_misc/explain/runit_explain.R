@@ -28,6 +28,18 @@ varimp_test <- function () {
   expect_ggplot(h2o.varimp_heatmap(aml, top_n = 3, num_of_features = 4))
 }
 
+varimp_order_test <- function() {
+  data <- data.frame(x1 = rep(0:1, 20), x2 = rep(0:1, each = 20))
+  models <- lapply(c("x1", "x2"), function(predictor) {
+    data$y <- data[[predictor]]
+    h2o.gbm(x = c("x1", "x2"), y = "y", training_frame = as.h2o(data),
+            ntrees = 1, max_depth = 1, seed = 1234)
+  })
+  values <- h2o.varimp_heatmap(models)$data
+  expect_equal(values$value[values$feature == "x1"], c(1, 0))
+  expect_equal(values$value[values$feature == "x2"], c(0, 1))
+}
+
 explanation_test_single_model_regression <- function() {
   train <- h2o.uploadFile(locate("smalldata/titanic/titanic_expanded.csv"))
   y <- "fare"
@@ -838,6 +850,7 @@ shap_plots_work_with_background_frame_test <- function(){
 
 doSuite("Explanation Tests", makeSuite(
    varimp_test
+   , varimp_order_test
    , explanation_test_single_model_regression
    , explanation_test_automl_regression
    , explanation_test_list_of_models_regression
