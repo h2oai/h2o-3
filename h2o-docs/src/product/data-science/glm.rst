@@ -1169,9 +1169,9 @@ where
 
 **Quasibinomial**:
 
-- If the predicted value equals :math:`y_i`, log likelihood is 0
-- If :math:`\mu_i >1` then :math:`l(\mu_i (\beta); y_i) = y_i \log \{ \mu_i \}`
-- Otherwise, :math:`l(\mu_i (\beta); y_i) = y_i \log \{ \mu_i \} + (1-y_i) \log \{ 1- \mu_i \}` where
+- If :math:`\mu_i = y_i`, log likelihood is 0
+- If :math:`\mu_i >1` then :math:`l(\mu_i (\beta); y_i) = w_i y_i \log \{ \mu_i \}`
+- Otherwise, :math:`l(\mu_i (\beta); y_i) = w_i \big(y_i \log \{ \mu_i \} + (1-y_i) \log \{ 1- \mu_i \} \big)` where
    
    - :math:`\mu_i` is the probability of 1
    - :math:`y_i` is the real value of the target variable
@@ -1180,7 +1180,7 @@ where
 
 .. math::
    
-   l(\mu_i (\beta); y_i) = w_i \Big(y_i \times \log \big(\frac{y_i}{\mu_i} \big) + (1-y_i) \times \log \big(\frac{1-y_i}{1-\mu_i} \big) \Big)
+   l(\mu_i (\beta); y_i) = - w_i \Big(y_i \times \log \big(\frac{y_i}{\mu_i} \big) + (1-y_i) \times \log \big(\frac{1-y_i}{1-\mu_i} \big) \Big)
 
 where
 

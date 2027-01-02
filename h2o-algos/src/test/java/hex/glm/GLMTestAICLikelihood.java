@@ -135,22 +135,46 @@ public class GLMTestAICLikelihood extends TestUtil {
       for (int index=0; index<nRow; index++) {
         yr = responseCol.at(index);
         probabilityOf1 = pred.numCols() > 1 ? pred.vec(2).at(index) : pred.vec(0).at(index); // probability of 1 equals prediction
-        if(yr == pred.vec(0).at(index)) {
+        if(yr == probabilityOf1) {
           continue; // logLike += 0.0;
-        } else if (pred.vec(0).at(index) > 1) {
-          logLike += -1 * yr * log(probabilityOf1);
+        } else if (probabilityOf1 > 1) {
+          logLike += yr * log(probabilityOf1);
         } else {
-          logLike += -1 * (yr * log(probabilityOf1) + (1 - yr) * log(1 - probabilityOf1));
+          logLike += yr * log(probabilityOf1) + (1 - yr) * log(1 - probabilityOf1);
         }
       }
       assertTrue("Log likelihood from model: "+((ModelMetricsBinomialGLM) model._output._training_metrics)._loglikelihood+".  Manual loglikelihood: "+logLike+" and they are different.", Math.abs(logLike-((ModelMetricsBinomialGLM) model._output._training_metrics)._loglikelihood)<1e-6);
       double aic = -2*logLike + 2*model._output.rank();
       assertTrue("AIC from model: "+((ModelMetricsBinomialGLM) model._output._training_metrics)._AIC+".  Manual AIC: "+aic+" and they are different.", Math.abs(aic-((ModelMetricsBinomialGLM) model._output._training_metrics)._AIC)<1e-6);
+      // residual deviance + 2 * rank, the formula used when calc_like is off
+      assertEquals(((ModelMetricsBinomialGLM) model._output._training_metrics)._resDev + 2*model._output.rank(),
+              ((ModelMetricsBinomialGLM) model._output._training_metrics)._AIC, 1e-6);
       System.out.println(((ModelMetricsBinomialGLM) model._output._training_metrics)._loglikelihood + " " + ((ModelMetricsBinomialGLM) model._output._training_metrics)._AIC);
       System.out.println(logLike + " " + aic);
     } finally {
       Scope.exit();
     }
+  }
+
+  // for responses 0 and 1, quasibinomial and fractionalbinomial have the log likelihood of binomial
+  @Test
+  public void testBinomialTypeLikelihoodsAgree() {
+    final GLMModel.GLMParameters binomial = new GLMModel.GLMParameters(GLMModel.GLMParameters.Family.binomial);
+    final double w = 2;
+    // y = 1, p = 0.7: 2 * log(0.7)
+    assertEquals(-0.7133499, binomial.likelihood(w, 1, new double[]{1, 0.3, 0.7}), 1e-6);
+    for (GLMModel.GLMParameters.Family family : new GLMModel.GLMParameters.Family[]{
+            GLMModel.GLMParameters.Family.quasibinomial, GLMModel.GLMParameters.Family.fractionalbinomial}) {
+      final GLMModel.GLMParameters parms = new GLMModel.GLMParameters(family);
+      for (double p : new double[]{0.01, 0.3, 0.49, 0.51, 0.7, 0.99}) {
+        final double[] preds = new double[]{p >= 0.5 ? 1 : 0, 1 - p, p};
+        for (double y : new double[]{0, 1})
+          assertEquals(binomial.likelihood(w, y, preds), parms.likelihood(w, y, preds), 1e-12);
+      }
+    }
+    // y = 0.3, p = 0.6: -2 * (0.3 * log(0.3 / 0.6) + 0.7 * log(0.7 / 0.4))
+    assertEquals(-0.3675737, new GLMModel.GLMParameters(GLMModel.GLMParameters.Family.fractionalbinomial)
+            .likelihood(w, 0.3, new double[]{1, 0.4, 0.6}), 1e-6);
   }
 
   // test fractionalbinomial
@@ -179,15 +203,18 @@ public class GLMTestAICLikelihood extends TestUtil {
       for (int index=0; index<nRow; index++) {
         yr = responseCol.at(index);
         probabilityOf1 = pred.numCols() > 1 ? pred.vec(2).at(index) : pred.vec(0).at(index); // probability of 1 equals prediction
-        if(yr == pred.vec(0).at(index)) {
+        if(yr == probabilityOf1) {
           continue; // logLike += 0.0;
         } else {
-          logLike +=  (MathUtils.y_log_y(yr, probabilityOf1)) + MathUtils.y_log_y(1 - yr, 1 - probabilityOf1);
+          logLike -= MathUtils.y_log_y(yr, probabilityOf1) + MathUtils.y_log_y(1 - yr, 1 - probabilityOf1);
         }
       }
       assertTrue("Log likelihood from model: "+((ModelMetricsBinomialGLM) model._output._training_metrics)._loglikelihood+".  Manual loglikelihood: "+logLike+" and they are different.", Math.abs(logLike-((ModelMetricsBinomialGLM) model._output._training_metrics)._loglikelihood)<1e-6);
       double aic = -2*logLike + 2*model._output.rank();
       assertTrue("AIC from model: "+((ModelMetricsBinomialGLM) model._output._training_metrics)._AIC+".  Manual AIC: "+aic+" and they are different.", Math.abs(aic-((ModelMetricsBinomialGLM) model._output._training_metrics)._AIC)<1e-6);
+      // residual deviance + 2 * rank, the formula used when calc_like is off
+      assertEquals(((ModelMetricsBinomialGLM) model._output._training_metrics)._resDev + 2*model._output.rank(),
+              ((ModelMetricsBinomialGLM) model._output._training_metrics)._AIC, 1e-6);
       System.out.println(((ModelMetricsBinomialGLM) model._output._training_metrics)._loglikelihood + " " + ((ModelMetricsBinomialGLM) model._output._training_metrics)._AIC);
       System.out.println(logLike + " " + aic);
     } finally {
