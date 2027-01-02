@@ -1435,9 +1435,9 @@ where
 \textbf{Quasibinomial:}
 
 \begin{itemize}
-\item If the predicted value equals $y_i$, log likelihood is 0
-\item If $\mu_i >1$ then $l(\mu_i (\beta); y_i) = y_i \log \{ \mu_i \}$
-\item Otherwise, $l(\mu_i (\beta); y_i) = y_i \log \{ \mu_i \} + (1-y_i) \log \{ 1- \mu_i \}$ where
+\item If $\mu_i = y_i$, log likelihood is 0
+\item If $\mu_i >1$ then $l(\mu_i (\beta); y_i) = w_i y_i \log \{ \mu_i \}$
+\item Otherwise, $l(\mu_i (\beta); y_i) = w_i \big(y_i \log \{ \mu_i \} + (1-y_i) \log \{ 1- \mu_i \} \big)$ where
 \begin{itemize}
 \item $\mu_i$ is the probability of 1
 \item $y_i$ is the real value of the target variable
@@ -1446,7 +1446,7 @@ where
 
 \textbf{Fractional Binomial:}
 
-$$l(\mu_i (\beta); y_i) = w_i \Big(y_i \times \log \big(\frac{y_i}{\mu_i} \big) + (1-y_i) \times \log \big(\frac{1-y_i}{1-\mu_i} \big) \Big)$$
+$$l(\mu_i (\beta); y_i) = - w_i \Big(y_i \times \log \big(\frac{y_i}{\mu_i} \big) + (1-y_i) \times \log \big(\frac{1-y_i}{1-\mu_i} \big) \Big)$$
 
 where
 

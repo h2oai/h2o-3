@@ -998,18 +998,18 @@ public class GLMModel extends Model<GLMModel,GLMModel.GLMParameters,GLMModel.GLM
         case quasibinomial:
           // if probability is not given, then it is 1.0 if 1 is predicted and 0.0 if 0 is predicted
           probabilityOf1 = ym.length > 1 ? ym[2] : ym[0]; // probability of 1 equals prediction
-          if (yr == prediction)
+          if (yr == probabilityOf1)
             return 0;
-          else if (prediction > 1) // check what are possible values?
-            return -w * (yr * log(probabilityOf1));
+          else if (probabilityOf1 > 1) // check what are possible values?
+            return w * (yr * log(probabilityOf1));
           else
-            return -w * (yr * log(probabilityOf1) + (1 - yr) * log(1 - probabilityOf1));
+            return w * (yr * log(probabilityOf1) + (1 - yr) * log(1 - probabilityOf1));
         case fractionalbinomial:
           // if probability is not given, then it is 1.0 if 1 is predicted and 0.0 if 0 is predicted
           probabilityOf1 = ym.length > 1 ? ym[2] : ym[0]; // probability of 1 equals prediction
-          if (yr == prediction)
+          if (yr == probabilityOf1)
             return 0;
-          return w * ((MathUtils.y_log_y(yr, probabilityOf1)) + MathUtils.y_log_y(1 - yr, 1 - probabilityOf1));
+          return -w * ((MathUtils.y_log_y(yr, probabilityOf1)) + MathUtils.y_log_y(1 - yr, 1 - probabilityOf1));
         case poisson:
           return w * (yr * log(prediction) - prediction - Gamma.logGamma(yr + 1)); // gamma(n) = (n-1)!
         case negativebinomial:
